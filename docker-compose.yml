@@ -1,0 +1,172 @@
+version: '3.8'
+
+services:
+  redis-node-1:
+    image: redis:7-alpine
+    container_name: redis-node-1
+    ports:
+      - "10001:7001"
+      - "20001:17001"
+    command: >
+      redis-server --port 7001 --cluster-enabled yes
+      --cluster-config-file nodes-7001.conf
+      --cluster-node-timeout 5000
+      --appendonly yes
+      --appendfilename appendonly-7001.aof
+      --dbfilename dump-7001.rdb
+      --logfile redis-7001.log
+      --daemonize no
+      --cluster-announce-ip host.docker.internal
+      --cluster-announce-port 10001
+      --cluster-announce-bus-port 20001
+    volumes:
+      - redis-node-1-data:/data
+    networks:
+      - redis-cluster-network
+
+  redis-node-2:
+    image: redis:7-alpine
+    container_name: redis-node-2
+    ports:
+      - "10002:7002"
+      - "20002:17002"
+    command: >
+      redis-server --port 7002 --cluster-enabled yes
+      --cluster-config-file nodes-7002.conf
+      --cluster-node-timeout 5000
+      --appendonly yes
+      --appendfilename appendonly-7002.aof
+      --dbfilename dump-7002.rdb
+      --logfile redis-7002.log
+      --daemonize no
+      --cluster-announce-ip host.docker.internal
+      --cluster-announce-port 10002
+      --cluster-announce-bus-port 20002
+    volumes:
+      - redis-node-2-data:/data
+    networks:
+      - redis-cluster-network
+
+  redis-node-3:
+    image: redis:7-alpine
+    container_name: redis-node-3
+    ports:
+      - "10003:7003"
+      - "20003:17003"
+    command: >
+      redis-server --port 7003 --cluster-enabled yes
+      --cluster-config-file nodes-7003.conf
+      --cluster-node-timeout 5000
+      --appendonly yes
+      --appendfilename appendonly-7003.aof
+      --dbfilename dump-7003.rdb
+      --logfile redis-7003.log
+      --daemonize no
+      --cluster-announce-ip host.docker.internal
+      --cluster-announce-port 10003
+      --cluster-announce-bus-port 20003
+    volumes:
+      - redis-node-3-data:/data
+    networks:
+      - redis-cluster-network
+
+  redis-node-4:
+    image: redis:7-alpine
+    container_name: redis-node-4
+    ports:
+      - "10004:7004"
+      - "20004:17004"
+    command: >
+      redis-server --port 7004 --cluster-enabled yes
+      --cluster-config-file nodes-7004.conf
+      --cluster-node-timeout 5000
+      --appendonly yes
+      --appendfilename appendonly-7004.aof
+      --dbfilename dump-7004.rdb
+      --logfile redis-7004.log
+      --daemonize no
+      --cluster-announce-ip host.docker.internal
+      --cluster-announce-port 10004
+      --cluster-announce-bus-port 20004
+    volumes:
+      - redis-node-4-data:/data
+    networks:
+      - redis-cluster-network
+
+  redis-node-5:
+    image: redis:7-alpine
+    container_name: redis-node-5
+    ports:
+      - "10005:7005"
+      - "20005:17005"
+    command: >
+      redis-server --port 7005 --cluster-enabled yes
+      --cluster-config-file nodes-7005.conf
+      --cluster-node-timeout 5000
+      --appendonly yes
+      --appendfilename appendonly-7005.aof
+      --dbfilename dump-7005.rdb
+      --logfile redis-7005.log
+      --daemonize no
+      --cluster-announce-ip host.docker.internal
+      --cluster-announce-port 10005
+      --cluster-announce-bus-port 20005
+    volumes:
+      - redis-node-5-data:/data
+    networks:
+      - redis-cluster-network
+
+  redis-node-6:
+    image: redis:7-alpine
+    container_name: redis-node-6
+    ports:
+      - "10006:7006"
+      - "20006:17006"
+    command: >
+      redis-server --port 7006 --cluster-enabled yes
+      --cluster-config-file nodes-7006.conf
+      --cluster-node-timeout 5000
+      --appendonly yes
+      --appendfilename appendonly-7006.aof
+      --dbfilename dump-7006.rdb
+      --logfile redis-7006.log
+      --daemonize no
+      --cluster-announce-ip host.docker.internal
+      --cluster-announce-port 10006
+      --cluster-announce-bus-port 20006
+    volumes:
+      - redis-node-6-data:/data
+    networks:
+      - redis-cluster-network
+
+  redis-cluster-creator:
+    image: redis:7-alpine
+    container_name: redis-cluster-creator
+    command: >
+      sh -c "sleep 5 &&
+      redis-cli --cluster create
+      host.docker.internal:10001 host.docker.internal:10002
+      host.docker.internal:10003 host.docker.internal:10004
+      host.docker.internal:10005 host.docker.internal:10006
+      --cluster-replicas 1 --cluster-yes"
+    networks:
+      - redis-cluster-network
+    depends_on:
+      - redis-node-1
+      - redis-node-2
+      - redis-node-3
+      - redis-node-4
+      - redis-node-5
+      - redis-node-6
+
+networks:
+  redis-cluster-network:
+    driver: bridge
+
+volumes:
+  redis-node-1-data:
+  redis-node-2-data:
+  redis-node-3-data:
+  redis-node-4-data:
+  redis-node-5-data:
+  redis-node-6-data:
